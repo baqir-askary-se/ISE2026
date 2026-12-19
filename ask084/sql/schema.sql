@@ -20,10 +20,10 @@ CREATE TABLE users (
     id              INT AUTO_INCREMENT PRIMARY KEY,
     role            ENUM('PASSENGER','DRIVER','ADMIN') NOT NULL,
     name            VARCHAR(80)  NOT NULL,
-    phone           CHAR(11)     NOT NULL UNIQUE,          -- 11 digits, unique
-    password_hash   VARCHAR(255) NOT NULL,                  -- never plain text (NFR-04)
+    phone           CHAR(11)     NOT NULL UNIQUE,
+    password_hash   VARCHAR(255) NOT NULL,
     account_status  ENUM('ACTIVE','SUSPENDED') NOT NULL DEFAULT 'ACTIVE',
-    failed_attempts INT NOT NULL DEFAULT 0,                 -- lock after 5 (FR-02)
+    failed_attempts INT NOT NULL DEFAULT 0,
     locked_until    DATETIME NULL,
     created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CHECK (CHAR_LENGTH(phone) = 11)
@@ -36,7 +36,7 @@ CREATE TABLE drivers (
     vehicle_model   VARCHAR(50) NOT NULL,
     approval_status ENUM('PENDING','APPROVED','REJECTED') NOT NULL DEFAULT 'PENDING',
     driver_status   ENUM('OFFLINE','ONLINE_AVAILABLE','ON_TRIP') NOT NULL DEFAULT 'OFFLINE',
-    current_lat     DECIMAL(9,6) NULL,                      -- simulated GPS
+    current_lat     DECIMAL(9,6) NULL,
     current_lng     DECIMAL(9,6) NULL,
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
@@ -64,7 +64,7 @@ CREATE TABLE fare_settings (
 CREATE TABLE rides (
     id                INT AUTO_INCREMENT PRIMARY KEY,
     passenger_id      INT NOT NULL,
-    driver_id         INT NULL,                              -- set at MATCHED
+    driver_id         INT NULL,
     pickup_name       VARCHAR(80) NOT NULL,
     pickup_lat        DECIMAL(9,6) NOT NULL,
     pickup_lng        DECIMAL(9,6) NOT NULL,
@@ -72,18 +72,18 @@ CREATE TABLE rides (
     dest_lat          DECIMAL(9,6) NOT NULL,
     dest_lng          DECIMAL(9,6) NOT NULL,
     distance_km       DECIMAL(7,2) NOT NULL,
-    base_fee_used     DECIMAL(8,2) NOT NULL,                 -- fare settings copied at request time
-    rate_used         DECIMAL(8,2) NOT NULL,                 -- so later changes do not alter old rides
+    base_fee_used     DECIMAL(8,2) NOT NULL,
+    rate_used         DECIMAL(8,2) NOT NULL,
     estimated_fare    DECIMAL(8,2) NOT NULL,
-    final_fare        DECIMAL(8,2) NULL,                     -- set at COMPLETED
+    final_fare        DECIMAL(8,2) NULL,
     status            ENUM('REQUESTED','MATCHED','DRIVER_ARRIVING','IN_PROGRESS',
                            'COMPLETED','CANCELLED') NOT NULL DEFAULT 'REQUESTED',
     cancel_reason     ENUM('NO_DRIVER_AVAILABLE','PASSENGER_CANCELLED') NULL,
-    cancellation_fee  DECIMAL(8,2) NOT NULL DEFAULT 0.00,    -- 0.00 or 5.00 (BR-05)
+    cancellation_fee  DECIMAL(8,2) NOT NULL DEFAULT 0.00,
     payment_status    ENUM('UNPAID','PAID','PAYMENT_FAILED') NOT NULL DEFAULT 'UNPAID',
-    offers_made       INT NOT NULL DEFAULT 0,                -- max 3 (BR-04)
+    offers_made       INT NOT NULL DEFAULT 0,
     requested_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    matched_at        DATETIME NULL,                         -- cancel window starts here (BR-05)
+    matched_at        DATETIME NULL,
     started_at        DATETIME NULL,
     completed_at      DATETIME NULL,
     FOREIGN KEY (passenger_id) REFERENCES users(id),
@@ -101,14 +101,13 @@ CREATE TABLE ride_status_log (
 );
 
 -- 7. One row per offer sent to a driver (BR-03, BR-04, FR-15)
---    offered_at is how the 20 second timeout is checked (risk R-07)
 CREATE TABLE ride_offers (
     id         INT AUTO_INCREMENT PRIMARY KEY,
     ride_id    INT NOT NULL,
     driver_id  INT NOT NULL,
     offered_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     response   ENUM('PENDING','ACCEPTED','REJECTED','TIMEOUT') NOT NULL DEFAULT 'PENDING',
-    UNIQUE (ride_id, driver_id),                             -- never offer twice to the same driver
+    UNIQUE (ride_id, driver_id),
     FOREIGN KEY (ride_id)   REFERENCES rides(id),
     FOREIGN KEY (driver_id) REFERENCES drivers(user_id)
 );
@@ -117,7 +116,7 @@ CREATE TABLE ride_offers (
 CREATE TABLE payments (
     id         INT AUTO_INCREMENT PRIMARY KEY,
     ride_id    INT NOT NULL,
-    attempt_no INT NOT NULL,                                 -- 1 to 3
+    attempt_no INT NOT NULL,
     amount     DECIMAL(8,2) NOT NULL,
     result     ENUM('SUCCESS','FAILED') NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

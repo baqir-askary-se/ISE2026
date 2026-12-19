@@ -1,13 +1,12 @@
 -- Starting data that does not need password hashes.
--- Demo users are created by a Python script at code step 2,
--- because password hashes must be made by Python, not typed by hand.
+-- Demo users are created by seed_users.py (hashes must be made by Python).
 
 USE yunride;
 
 -- Default fare settings (BR-01)
 INSERT INTO fare_settings (base_fee, rate_per_km) VALUES (8.00, 2.30);
 
--- 8 preset places in Kunming (coordinates are approximate)
+-- 8 preset places in Kunming (coordinates are approximate - verify on a map)
 INSERT INTO places (name, lat, lng) VALUES
 ('Yunnan University, Chenggong Campus', 24.8248, 102.8500),
 ('Yunnan University, Main Campus',      25.0586, 102.7000),

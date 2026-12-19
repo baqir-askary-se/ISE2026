@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Administrator</h1>
+<div class="card">
+  <h2>Accounts in the system</h2>
+  <ul>
+    {% for row in counts %}
+      <li>{{ row.role }}: {{ row.n }}</li>
+    {% endfor %}
+  </ul>
+  <p>Admin tools arrive in code step 10.</p>
+</div>
+{% endblock %}

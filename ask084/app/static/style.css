@@ -1,0 +1,17 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, sans-serif; background: #f4f6f8; color: #222; }
+.topbar { display: flex; justify-content: space-between; align-items: center;
+          padding: 12px 16px; background: #1b5e20; color: #fff; flex-wrap: wrap; gap: 8px; }
+.topbar a, .topbar span { color: #fff; margin-left: 12px; text-decoration: none; }
+.brand { font-weight: bold; font-size: 1.2rem; margin-left: 0 !important; }
+main { max-width: 480px; margin: 0 auto; padding: 16px; }
+.card { background: #fff; padding: 16px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+label { display: block; margin-bottom: 12px; font-size: .95rem; }
+input, select { width: 100%; padding: 10px; margin-top: 4px; border: 1px solid #bbb; border-radius: 4px; }
+button { width: 100%; padding: 12px; background: #2e7d32; color: #fff; border: 0;
+         border-radius: 4px; font-size: 1rem; cursor: pointer; }
+form.inline { display: inline; }
+button.link { width: auto; background: none; padding: 0; margin-left: 12px; text-decoration: underline; }
+.flash { padding: 10px; border-radius: 4px; margin-bottom: 12px; }
+.flash.error { background: #fdecea; color: #b71c1c; }
+.flash.success { background: #e8f5e9; color: #1b5e20; }
