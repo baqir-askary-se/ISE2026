@@ -30,7 +30,23 @@ Stack: Python, Flask, MySQL. GPS and payment are simulated.
 | Passenger | 19900000001 | Pass@2026 |
 | Driver (approved) | 19900000011 | Drive@2026 |
 
+## Optional: test database and extras
+```sql
+CREATE DATABASE yunride_test CHARACTER SET utf8mb4;
+GRANT ALL ON yunride_test.* TO 'yunride_user'@'localhost';
+```
+Performance data: `python seed_load.py`, `python measure_performance.py`, `python seed_load.py --clean`.
+Demo walk-through: `docs/DEMO_SCRIPT.md`. Step-by-step explanation: `docs/CODE_GUIDE.md`.
+
 ## Progress
 - [x] Step 1: database schema and seed data
 - [x] Step 2: config, login, registration, roles
-- [ ] Step 3 onward: fare, ride request, matching, trips, payment, admin
+- [x] Step 3: fare estimate (map_service, fare)
+- [x] Step 4: ride request and nearest-driver matching
+- [x] Step 5: driver online/offline, accept/reject, 20 s timeout
+- [x] Step 6: trip start and complete (transaction)
+- [x] Step 7: cancel ride with fee rule
+- [x] Step 8: simulated payment, retries, no double charge
+- [x] Step 9: rating, history, earnings
+- [x] Step 10: administrator features
+- [x] Step 11: simulated tracking
