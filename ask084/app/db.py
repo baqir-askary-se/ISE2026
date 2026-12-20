@@ -1,4 +1,8 @@
-"""Database helper. One MySQL connection is opened per web request."""
+"""Database helper. One MySQL connection is opened per web request.
+
+The connection runs in autocommit mode. A group of changes that must succeed
+or fail together is wrapped in `with transaction() as cur:` (see below)."""
+from contextlib import contextmanager
 import mysql.connector
 from flask import g, current_app
 
@@ -11,6 +15,7 @@ def get_db():
             user=current_app.config["DB_USER"],
             password=current_app.config["DB_PASSWORD"],
             database=current_app.config["DB_NAME"],
+            autocommit=True,
         )
     return g.db
 
@@ -41,14 +46,32 @@ def fetch_all(sql, params=()):
 
 
 def execute(sql, params=()):
-    """Run one INSERT/UPDATE/DELETE, commit it, return the new row id."""
-    db = get_db()
-    cur = db.cursor()
+    """Run one INSERT/UPDATE/DELETE and return the new row id."""
+    cur = get_db().cursor()
     cur.execute(sql, params)
-    db.commit()
     new_id = cur.lastrowid
     cur.close()
     return new_id
+
+
+@contextmanager
+def transaction():
+    """All statements inside the `with` block are saved together (commit)
+    or all undone (rollback) if any error happens.
+        with transaction() as cur:
+            cur.execute(...)
+    Do not nest transactions."""
+    db = get_db()
+    db.start_transaction()
+    cur = db.cursor(dictionary=True, buffered=True)   # buffered: unread SELECT rows cannot block the next statement
+    try:
+        yield cur
+        db.commit()
+    except BaseException:
+        db.rollback()
+        raise
+    finally:
+        cur.close()
 
 
 def init_app(app):

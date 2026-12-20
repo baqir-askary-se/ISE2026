@@ -15,3 +15,20 @@ button.link { width: auto; background: none; padding: 0; margin-left: 12px; text
 .flash { padding: 10px; border-radius: 4px; margin-bottom: 12px; }
 .flash.error { background: #fdecea; color: #b71c1c; }
 .flash.success { background: #e8f5e9; color: #1b5e20; }
+
+/* ---- added in steps 4-11 ---- */
+main { max-width: 900px; }
+.card + .card { margin-top: 12px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e0e0e0; vertical-align: top; }
+a.btn { display: inline-block; padding: 10px 16px; background: #2e7d32; color: #fff; border-radius: 4px; text-decoration: none; }
+button.danger { background: #c62828; }
+button.small { width: auto; padding: 4px 10px; font-size: .85rem; }
+.offer { border: 2px solid #f9a825; }
+.badge { display: inline-block; padding: 3px 10px; border-radius: 12px; background: #e0e0e0; font-weight: bold; }
+.badge.REQUESTED { background: #fff3cd; } .badge.MATCHED, .badge.DRIVER_ARRIVING { background: #cfe8ff; }
+.badge.IN_PROGRESS { background: #d1f2d1; } .badge.COMPLETED { background: #c8e6c9; } .badge.CANCELLED { background: #f8d7da; }
+progress { width: 100%; height: 16px; }
+hr { border: 0; border-top: 1px solid #ddd; margin: 12px 0; }
+form + form { margin-top: 8px; }

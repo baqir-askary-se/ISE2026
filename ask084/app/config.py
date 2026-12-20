@@ -30,3 +30,11 @@ class Config:
     CANCELLATION_FEE = 5.00        # BR-05
     DRIVER_SHARE = 0.80            # BR-06
     MAX_PAYMENT_ATTEMPTS = 3       # BR-07
+    MIN_STARS = 1                  # BR-08
+    MAX_STARS = 5                  # BR-08
+
+    # --- Simulation and page settings ---
+    SIM_ARRIVAL_SECONDS = 30       # FR-08: simulated time for a driver to reach pickup
+    PAGE_REFRESH_SECONDS = 3       # FR-08: live pages reload every 3 seconds
+    MAX_BASE_FEE = 200.00          # FR-22: sanity limits for admin fare settings
+    MAX_RATE_PER_KM = 50.00

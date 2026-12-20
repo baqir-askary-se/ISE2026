@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% if refresh %}<meta http-equiv="refresh" content="{{ refresh }}">{% endif %}
   <title>{% block title %}YunRide{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
@@ -11,8 +12,20 @@
     <a class="brand" href="{{ url_for('auth.index') }}">YunRide</a>
     <nav>
       {% if session.get('user_id') %}
+        {% if session['role'] == 'PASSENGER' %}
+          <a href="{{ url_for('passenger.estimate') }}">Book</a>
+          <a href="{{ url_for('passenger.history') }}">History</a>
+        {% elif session['role'] == 'DRIVER' %}
+          <a href="{{ url_for('driver.earnings') }}">Earnings</a>
+        {% elif session['role'] == 'ADMIN' %}
+          <a href="{{ url_for('admin.users') }}">Users</a>
+          <a href="{{ url_for('admin.drivers') }}">Drivers</a>
+          <a href="{{ url_for('admin.trips') }}">Trips</a>
+          <a href="{{ url_for('admin.fares') }}">Fares</a>
+        {% endif %}
         <span>{{ session['name'] }} ({{ session['role'] }})</span>
         <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit" class="link">Log out</button>
         </form>
       {% else %}

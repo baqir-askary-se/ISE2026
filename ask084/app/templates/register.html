@@ -3,6 +3,7 @@
 {% block content %}
 <h1>Create an account</h1>
 <form method="post" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <label>I am a
     <select name="role" id="role">
       <option value="PASSENGER" {% if form.get('role','PASSENGER') == 'PASSENGER' %}selected{% endif %}>Passenger</option>

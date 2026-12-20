@@ -5,7 +5,7 @@ import re
 import mysql.connector
 from werkzeug.security import generate_password_hash, check_password_hash
 from app.config import Config
-from app.db import get_db, fetch_one, execute
+from app.db import transaction, fetch_one, execute
 
 PHONE_PATTERN = re.compile(r"[0-9]{11}")   # exactly 11 ASCII digits
 
@@ -38,28 +38,21 @@ def register_user(role, name, phone, password, plate="", model=""):
     if fetch_one("SELECT id FROM users WHERE phone = %s", (phone,)):
         return None, ["This phone number is already registered."]
 
-    db = get_db()
-    cur = db.cursor()
     try:
         # Two inserts must succeed together, so we use one transaction.
-        cur.execute(
-            "INSERT INTO users (role, name, phone, password_hash) VALUES (%s,%s,%s,%s)",
-            (role, name, phone, generate_password_hash(password)),  # salted hash (NFR-04)
-        )
-        user_id = cur.lastrowid
-        if role == "DRIVER":
+        with transaction() as cur:
             cur.execute(
-                "INSERT INTO drivers (user_id, vehicle_plate, vehicle_model) "
-                "VALUES (%s,%s,%s)", (user_id, plate, model))
-        db.commit()
+                "INSERT INTO users (role, name, phone, password_hash) VALUES (%s,%s,%s,%s)",
+                (role, name, phone, generate_password_hash(password)),  # salted hash (NFR-04)
+            )
+            user_id = cur.lastrowid
+            if role == "DRIVER":
+                cur.execute(
+                    "INSERT INTO drivers (user_id, vehicle_plate, vehicle_model) "
+                    "VALUES (%s,%s,%s)", (user_id, plate, model))
     except mysql.connector.IntegrityError:
-        db.rollback()      # e.g. two people registered the same phone at the same moment
+        # e.g. two people registered the same phone at the same moment
         return None, ["This phone number is already registered."]
-    except Exception:
-        db.rollback()
-        raise
-    finally:
-        cur.close()
     return user_id, []
 
 
